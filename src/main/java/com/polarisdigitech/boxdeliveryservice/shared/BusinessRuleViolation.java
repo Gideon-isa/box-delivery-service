@@ -1,8 +1,11 @@
 package com.polarisdigitech.boxdeliveryservice.shared;
 
+import lombok.Getter;
+
 public final class BusinessRuleViolation implements DomainError {
-    private String rule;
-    private String message;
+    @Getter
+    private final String rule;
+    private final String message;
 
     public BusinessRuleViolation(String rule, String message) {
         this.rule = rule;
@@ -20,7 +23,7 @@ public final class BusinessRuleViolation implements DomainError {
 
     @Override
     public String message() {
-        return "";
+        return message;
     }
 
 }

@@ -10,6 +10,7 @@ import com.polarisdigitech.boxdeliveryservice.delivery.usecases.DeliveredItemUse
 import com.polarisdigitech.boxdeliveryservice.delivery.usecases.DispatchBoxUseCase;
 import com.polarisdigitech.boxdeliveryservice.delivery.usecases.EstimateFlightUseCase;
 import com.polarisdigitech.boxdeliveryservice.delivery.usecases.GetDeliveryUseCase;
+import com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse;
 import com.polarisdigitech.boxdeliveryservice.shared.DomainError;
 import com.polarisdigitech.boxdeliveryservice.shared.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -17,6 +18,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.groups.Default;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -24,8 +26,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.UUID;
-
-import static com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse.toErrorResponse;
 
 @RestController
 @RequiredArgsConstructor
@@ -57,7 +57,7 @@ public class DeliveryController {
 
         Result<DeliveryView, DomainError> result = dispatchBoxUseCase.execute(command);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
 
         DeliveryView created = result.getValue();
@@ -76,7 +76,7 @@ public class DeliveryController {
         Result<DeliveryView, DomainError> result =
                 deliveryUseCase.execute(id);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }
@@ -86,13 +86,13 @@ public class DeliveryController {
             summary = "Marked the box as delivered. moves state to DELIVERED",
             description = "Box has reached the destination and marks the box as delivered."
     )
-    @GetMapping("/{id}/delivered")
+    @PostMapping("/{id}/delivered")
     @PreAuthorize("hasAuthority('PERMISSION_DELIVERY_DELIVERED')")
     public ResponseEntity<?> getFlight(@PathVariable UUID id) {
         Result<DeliveredItemResponse, DomainError> result =
                 deliveredItemUseCase.execute(id);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }
@@ -103,7 +103,7 @@ public class DeliveryController {
     )
     @PostMapping("/flight-estimate")
     @PreAuthorize("hasAuthority('PERMISSION_DELIVERY_ESTIMATE')")
-    public ResponseEntity<?> estimateFlight(@Validated({Default.class}) @RequestBody EstimateFlightRequest request) {
+    public ResponseEntity<?> estimateFlight(@Validated({Default.class}) @RequestBody EstimateFlightRequest request, @PathVariable UUID boxId) {
         Result<EstimateFlightResponse, DomainError> result =
                 estimateFlightUseCase.execute(
                         new EstimateFlightCommand(
@@ -112,10 +112,11 @@ public class DeliveryController {
                                 request.destinationLocation().latitude(),
                                 request.destinationLocation().longitude(),
                                 request.speed(),
-                                request.itemTotalWeightInGrams()));
+                                request.itemTotalWeightInGrams(),
+                                boxId));
 
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }

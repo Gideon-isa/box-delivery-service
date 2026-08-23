@@ -8,4 +8,5 @@ public final record EstimateFlightCommand(
         double destinationLatitude,
         double destinationLongitude,
         double speed,
-        double itemTotalWeight) { }
+        double itemTotalWeight,
+        UUID boxId) { }

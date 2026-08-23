@@ -78,6 +78,7 @@ public class DeliveredItemService implements DeliveredItemUseCase {
         var deliveryDistance = delivery.getDestinationDistance();
 
         box.updateBatteryAmountUsed(deliveryDistance);
+        box.unloadItemsWeight(deliveredItems);
         box.markModified(userId);
 
         itemRepository.saveAll(deliveredItems);

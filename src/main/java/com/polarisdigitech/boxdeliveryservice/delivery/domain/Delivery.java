@@ -1,5 +1,6 @@
 package com.polarisdigitech.boxdeliveryservice.delivery.domain;
 
+import com.polarisdigitech.boxdeliveryservice.box.domain.Box;
 import com.polarisdigitech.boxdeliveryservice.box.domain.BoxConstants;
 import com.polarisdigitech.boxdeliveryservice.box.domain.BoxId;
 import com.polarisdigitech.boxdeliveryservice.item.domain.ItemId;
@@ -67,11 +68,11 @@ public final class Delivery extends AggregateRoot<UUID> {
             double locationDistance,
             Instant estimatedArrivalTime,
             double boxSetSpeed,
-            BoxId boxId,
+            Box box,
             List<ItemId> itemIds,
             UUID createdBy) {
 
-        if (boxId == null) {
+        if (box.getId().getValue() == null) {
             return Result.failure(ValidationError.of("boxId", "boxId can not be empty or null"));
         }
        if (createdBy == null) {
@@ -84,6 +85,17 @@ public final class Delivery extends AggregateRoot<UUID> {
         if (boxSetSpeed <= 0 || boxSetSpeed > BoxConstants.MAX_SPEED) {
             return Result.failure(ValidationError.of("boxSetSpeed", "Box speed can not be set to zero or greater than " + BoxConstants.MAX_SPEED));
         }
+
+        double consumptionPercentPerkm = box.getBatteryLevel().getBatteryConsumptionPercentPerKilometer();
+        double requiredBatteryPercent = consumptionPercentPerkm * locationDistance;
+
+        if (requiredBatteryPercent > box.getBatteryLevel().getPercentage()) {
+            return Result.failure(BusinessRuleViolation.of(
+                    "INSUFFICIENT_BATTERY_FOR_DISPATCH",
+                    "This trip requires " + requiredBatteryPercent + "% battery, but only "
+                            + box.getBatteryLevel().getPercentage() + "% is available"));
+        }
+
         return Result.success(new Delivery(
                 UUID.randomUUID(),
                 remoteLocationName,
@@ -93,7 +105,7 @@ public final class Delivery extends AggregateRoot<UUID> {
                 destinationLongitude,
                 locationDistance,
                 boxSetSpeed,
-                boxId,
+                box.getId(),
                 itemIds,
                 Instant.now(),
                 estimatedArrivalTime,

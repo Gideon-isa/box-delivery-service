@@ -1,6 +1,7 @@
 package com.polarisdigitech.boxdeliveryservice.exception;
 
 import com.polarisdigitech.boxdeliveryservice.config.security.keycloak.KeycloakProvisioningException;
+import com.polarisdigitech.boxdeliveryservice.shared.DomainError;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -99,4 +100,5 @@ public class GlobalExceptionHandler {
         problem.setDetail(ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
+
 }
