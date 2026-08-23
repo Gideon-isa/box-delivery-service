@@ -10,130 +10,95 @@ import java.util.UUID;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
-@Entity(name = "Delivery")
-@Table(name = "deliveries")
+@Entity(name = DeliveryJpaConstants.ENTITY_NAME)
+@Table(name = DeliveryJpaConstants.TABLE_NAME)
 @NamedQueries({
         @NamedQuery(
-                name = "Delivery.findByBoxId",
-                query = "SELECT d FROM Delivery d WHERE d.boxId = :boxId AND d.isDeleted = false"),
+                name = DeliveryJpaConstants.FIND_BY_BOX_ID,
+                query = DeliveryJpaConstants.FIND_BY_BOX_ID_QUERY
+        ),
+
         @NamedQuery(
-                name = "Delivery.findActive",
-                query = "SELECT d FROM Delivery d WHERE d.isDelivered = false AND d.isReturned = false AND d.isDeleted = false")
+                name = DeliveryJpaConstants.FIND_ACTIVE,
+                query = DeliveryJpaConstants.FIND_ACTIVE_QUERY
+        ),
+
+        @NamedQuery(
+                name = DeliveryJpaConstants.FIND_DELIVERY_DISTANCE,
+                query = DeliveryJpaConstants.FIND_DELIVERY_DISTANCE_QUERY
+        )
 })
 public class DeliveryJpaEntity {
 
     @Id
     private UUID id;
 
-    @Column(name = "destination_name", nullable = false)
+    @Column(name = DeliveryJpaConstants.DESTINATION_COLUMN_NAME, nullable = false)
     private String destinationName;
 
-    @Column(name = "dispatched_location_latitude", nullable = false)
+    @Column(name = DeliveryJpaConstants.DISPATCHED_LOCATION_LATITUDE_COLUMN_NAME, nullable = false)
     private double dispatchedLocationLatitude;
 
-    @Column(name = "dispatched_location_longitude", nullable = false)
+    @Column(name = DeliveryJpaConstants.DISPATCHED_LOCATION_LONGITUDE_COLUMN_NAME, nullable = false)
     private double dispatchedLocationLongitude;
 
-    @Column(name = "destination_latitude", nullable = false)
+    @Column(name = DeliveryJpaConstants.DESTINATION_LATITUDE_COLUMN_NAME, nullable = false)
     private double destinationLatitude;
 
-    @Column(name = "destination_longitude", nullable = false)
+    @Column(name = DeliveryJpaConstants.DESTINATION_LONGITUDE_COLUMN_NAME, nullable = false)
     private double destinationLongitude;
 
-    @Column(name = "destination_distance", nullable = false)
+    @Column(name = DeliveryJpaConstants.DESTINATION_DISTANCE_COLUMN_NAME, nullable = false)
     private double destinationDistance;
 
-    @Column(name = "box_set_speed", nullable = false)
+    @Column(name = DeliveryJpaConstants.BOX_SET_SPEED_COLUMN_NAME, nullable = false)
     private double boxSetSpeed;
 
-    @Column(name = "box_id", nullable = false)
+    @Column(name = DeliveryJpaConstants.BOX_ID_COLUMN_NAME, nullable = false)
     private UUID boxId;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "delivery_items", joinColumns = @JoinColumn(name = "delivery_id"))
-    @Column(name = "item_id", nullable = false)
+    @CollectionTable(name = DeliveryJpaConstants.DELIVERY_ITEMS_COLUMN_NAME, joinColumns = @JoinColumn(name = DeliveryJpaConstants.DELIVERY_JOIN_DELIVERY_ID))
+    @Column(name = DeliveryJpaConstants.ITEM_ID_COLUMN_NAME, nullable = false)
     private List<UUID> itemIds;
 
-    @Column(name = "start_time", nullable = false)
+    @Column(name = DeliveryJpaConstants.START_TIME_COLUMN_NAME, nullable = false)
     private Instant startTime;
 
-    @Column(name = "estimated_arrival_time", nullable = false)
+    @Column(name = DeliveryJpaConstants.ESTIMATED_ARRIVAL_TIME_COLUMN_NAME, nullable = false)
     private Instant estimatedArrivalTime;
 
     @Setter
-    @Column(name = "arrival_time")
+    @Column(name = DeliveryJpaConstants.ARRIVAL_TIME_COLUMN_NAME)
     private Instant arrivalTime;
 
-//    @Setter
-//    @Column(name = "returned_time")
-//    private Instant returnedTime;
 
     @Setter
-    @Column(name = "is_delivered", nullable = false)
+    @Column(name = DeliveryJpaConstants.IS_DELIVERED_COLUMN_NAME, nullable = false)
     private boolean isDelivered;
 
     @Setter
-    @Column(name = "is_returned", nullable = false)
+    @Column(name = DeliveryJpaConstants.IS_RETURNED_COLUMN_NAME, nullable = false)
     private boolean isReturned;
 
     @Setter
-    @Column(name = "is_deleted", nullable = false)
+    @Column(name = DeliveryJpaConstants.IS_DELETED_COLUMN_NAME, nullable = false)
     private boolean isDeleted;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = DeliveryJpaConstants.CREATED_AT_COLUMN_NAME, nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "created_by", nullable = false, updatable = false)
+    @Column(name = DeliveryJpaConstants.CREATED_BY_COLUMN_NAME, nullable = false, updatable = false)
     private UUID createdBy;
 
     @Setter
-    @Column(name = "modified_at")
+    @Column(name = DeliveryJpaConstants.MODIFIED_AT_COLUMN_NAME)
     private Instant modifiedAt;
 
     @Setter
-    @Column(name = "modified_by")
+    @Column(name = DeliveryJpaConstants.MODIFIED_BY_COLUMN_NAME)
     private UUID modifiedBy;
 
     @Version
     private long version;
-
-//    public DeliveryJpaEntity(
-//            UUID id,
-//            String destinationName,
-//            double dispatchedLocationLatitude,
-//            double dispatchedLocationLongitude,
-//            double destinationLatitude,
-//            double destinationLongitude,
-//            double destinationDistance,
-//            double boxSetSpeed,
-//            UUID boxId,
-//            List<UUID> itemIds,
-//            Instant startTime,
-//            Instant arrivalTime,
-//            Instant returnedTime,
-//            boolean isDelivered,
-//            boolean isReturned,
-//            boolean isDeleted,
-//            Instant createdAt,
-//            UUID createdBy,
-//            Instant modifiedAt,
-//            UUID modifiedBy) {
-//
-//        this.id = id;
-//        this.destinationName = destinationName;
-//        this.destinationDistance = destinationDistance;
-//        this.boxSetSpeed = boxSetSpeed;
-//        this.boxId = boxId;
-//        this.itemIds = itemIds;
-//        this.startTime = startTime;
-//        this.arrivalTime = arrivalTime;
-//        this.returnedTime = returnedTime;
-//        this.isDelivered = isDelivered;
-//        this.isReturned = isReturned;
-//        this.isDeleted = isDeleted;
-//        this.createdAt = createdAt;
-//        this.createdBy = createdBy;
-//        this.modifiedAt = modifiedAt;
-//        this.modifiedBy = modifiedBy;
-//    }
 }

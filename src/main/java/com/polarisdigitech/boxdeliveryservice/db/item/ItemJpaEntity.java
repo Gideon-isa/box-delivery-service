@@ -11,70 +11,70 @@ import java.util.UUID;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity(name = "ItemEntity")
-@Table(name = "items")
+@Entity(name = ItemJpaConstants.ENTITY_NAME)
+@Table(name = ItemJpaConstants.TABLE_NAME)
 @NamedQueries({
         @NamedQuery(
-                name = "ItemEntity.findByBoxId",
-                query = "SELECT i FROM ItemEntity i WHERE i.boxId = :boxId AND i.status = :status ORDER BY i.name"),
+                name = ItemJpaConstants.FIND_BY_BOX_ID,
+                query = ItemJpaConstants.FIND_BY_BOX_ID_QUERY),
         @NamedQuery(
-                name = "ItemEntity.findAllByIds",
-                query = "SELECT i FROM ItemEntity i WHERE i.id IN :ids"),
+                name = ItemJpaConstants.FIND_ALL_BY_IDS,
+                query = ItemJpaConstants.FIND_ALL_BY_IDS_QUERY),
         @NamedQuery(
-                name = "ItemEntity.findById",
-                query = "SELECT i FROM ItemEntity i WHERE i.id = :id AND i.isDeleted = false"),
+                name = ItemJpaConstants.FIND_BY_ID,
+                query = ItemJpaConstants.FIND_BY_ID_QUERY),
 
         @NamedQuery(
-                name = "ItemEntity.existByCode",
-                query = "SELECT COUNT(i) > 0 FROM ItemEntity i WHERE i.code = :code AND i.isDeleted = false"),
+                name = ItemJpaConstants.EXISTS_BY_CODE,
+                query = ItemJpaConstants.EXISTS_BY_CODE_QUERY),
 
         @NamedQuery(
-                name = "ItemEntity.deleteItemById",
-                query = "UPDATE ItemEntity i SET i.isDeleted = true, i.modifiedBy = :modifiedBy WHERE i.id = :id"),
+                name = ItemJpaConstants.DELETE_ITEM_BY_ID,
+                query = ItemJpaConstants.DELETE_ITEM_BY_ID_QUERY),
 
         @NamedQuery(
-                name = "ItemEntity.findAllAvailable",
-                query = "SELECT i FROM ItemEntity i WHERE i.isDeleted = false AND i.status = :status")
+                name = ItemJpaConstants.FIND_ALL_AVAILABLE,
+                query = ItemJpaConstants.FIND_ALL_AVAILABLE_QUERY)
 })
 public class ItemJpaEntity {
 
     @Id
     private UUID id;
 
-    @Column(name = "name", nullable = false, length = 100)
+    @Column(name = ItemJpaConstants.ITEM_NAME_COLUMN_NAME, nullable = false, length = 100)
     private String name;
 
-    @Column(name = "weight_grams", nullable = false)
+    @Column(name = ItemJpaConstants.WEIGHT_GRAMS_COLUMN_NAME, nullable = false)
     private double weightGrams;
 
-    @Column(name = "code", nullable = false, length = 50)
+    @Column(name = ItemJpaConstants.ITEM_CODE_COLUMN_NAME, nullable = false, length = 50)
     private String code;
 
     @Setter
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 20)
+    @Column(name = ItemJpaConstants.ITEM_STATUS_COLUMN_NAME, nullable = false, length = 20)
     private ItemStatusJpa status;
 
     @Setter
-    @Column(name = "box_id", nullable = true)
+    @Column(name = ItemJpaConstants.BOX_ID_COLUMN_NAME, nullable = true)
     private UUID boxId;
 
     @Setter
-    @Column(name = "is_deleted", nullable = false)
+    @Column(name = ItemJpaConstants.IS_DELETED_COLUMN_NAME, nullable = false)
     private boolean isDeleted;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = ItemJpaConstants.CREATED_AT_COLUMN_NAME, nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "created_by", nullable = false, updatable = false)
+    @Column(name = ItemJpaConstants.CREATED_BY_COLUMN_NAME, nullable = false, updatable = false)
     private UUID createdBy;
 
     @Setter
-    @Column(name = "modified_at")
+    @Column(name = ItemJpaConstants.MODIFIED_AT_COLUMN_NAME)
     private Instant modifiedAt;
 
     @Setter
-    @Column(name = "modified_by")
+    @Column(name = ItemJpaConstants.MODIFIED_BY_COLUMN_NAME)
     private UUID modifiedBy;
 
     @Version

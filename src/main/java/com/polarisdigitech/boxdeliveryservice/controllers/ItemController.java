@@ -1,5 +1,6 @@
 package com.polarisdigitech.boxdeliveryservice.controllers;
 
+import com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse;
 import com.polarisdigitech.boxdeliveryservice.item.dto.ItemView;
 import com.polarisdigitech.boxdeliveryservice.item.dto.CreateItemCommand;
 import com.polarisdigitech.boxdeliveryservice.item.dto.request.CreateItemRequest;
@@ -23,7 +24,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.List;
 import java.util.UUID;
 
-import static com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse.toErrorResponse;
 
 @RequiredArgsConstructor
 @RestController
@@ -40,14 +40,14 @@ public class ItemController {
             description = "Creates a new item for delivery."
     )
     @PostMapping
-    @PreAuthorize("hasAuthority('PERMISSION_ITEM_CREATE')")
+    @PreAuthorize(PermissionConstants.ITEM_CREATE)
     public ResponseEntity<?> createItem(@Validated({Default.class}) @Valid @RequestBody CreateItemRequest request, UriComponentsBuilder uriBuilder) {
         CreateItemCommand command = new CreateItemCommand(
                 request.name(), request.weight(), request.code());
 
         Result<ItemView, DomainError> result = createItemUseCase.execute(command);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         ItemView created = result.getValue();
         return ResponseEntity
@@ -60,11 +60,11 @@ public class ItemController {
             description = "Returns a items that is available ."
     )
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERMISSION_ITEM_READ')")
+    @PreAuthorize(PermissionConstants.ITEM_READ)
     public ResponseEntity<?> getItem(@PathVariable UUID id) {
         Result<ItemView, DomainError> result = getItemUseCase.execute(id);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(ItemResponse.from(result.getValue()));
     }
@@ -74,11 +74,11 @@ public class ItemController {
             description = "Delete an item."
     )
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('PERMISSION_ITEM_DELETE')")
+    @PreAuthorize(PermissionConstants.ITEM_DELETE)
     public ResponseEntity<?> deleteItem(@PathVariable UUID id) {
         Result<Boolean, DomainError> result = deleteItemUseCase.execute(id);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result);
     }
@@ -88,11 +88,11 @@ public class ItemController {
             description = "Retrieves items that are not yet loaded."
     )
     @GetMapping("/available-items")
-    @PreAuthorize("hasAuthority('PERMISSION_ITEM_READ')")
+    @PreAuthorize(PermissionConstants.ITEM_READ)
     public ResponseEntity<?> getAvailableItems() {
         Result<List<ItemView>, DomainError> result = availableItemsUseCase.execute();
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }

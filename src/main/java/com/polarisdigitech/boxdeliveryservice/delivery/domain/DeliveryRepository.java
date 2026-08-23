@@ -11,6 +11,8 @@ public interface DeliveryRepository {
 
     Optional<Delivery> findById(UUID id);
 
+    Optional<Double> findDeliveryRemoteDistance(UUID id);
+
     List<Delivery> findByBoxId(BoxId boxId);
 
     List<Delivery> findActive();
