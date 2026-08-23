@@ -36,9 +36,9 @@ kept independent of Spring and JPA concerns.
 
 Keycloak is responsible for:
 
--   User identity - Pending
--   Password storage - Pending
--   Authentication - Pending
+-   User identity
+-   Password storage
+-   Authentication
 -   Issuing OAuth2/OIDC JWT access tokens
 
 The application is responsible for:
