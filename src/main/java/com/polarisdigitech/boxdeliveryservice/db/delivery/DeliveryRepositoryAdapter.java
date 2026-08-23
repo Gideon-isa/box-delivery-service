@@ -41,6 +41,11 @@ public class DeliveryRepositoryAdapter implements DeliveryRepository {
     }
 
     @Override
+    public Optional<Double> findDeliveryRemoteDistance(UUID id) {
+        return jpaRepository.findDeliveryRemoteDistance(id);
+    }
+
+    @Override
     public List<Delivery> findByBoxId(BoxId boxId) {
         return jpaRepository.findByBoxId(boxId.getValue()).stream()
                 .map(mapper::toDomain)

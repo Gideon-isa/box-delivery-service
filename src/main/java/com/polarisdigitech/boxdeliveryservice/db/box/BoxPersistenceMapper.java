@@ -24,6 +24,7 @@ public class BoxPersistenceMapper {
     public void updateJpaEntity(BoxJpaEntity jpaEntity, Box box) {
         jpaEntity.setState(BoxStateJpa.valueOf(box.getState().name()));
         jpaEntity.setTotalBoxWeight(box.getTotalItemWeight().getGrams());
+        jpaEntity.setBatteryLevel(box.getBatteryLevel().getPercentage());
         jpaEntity.setModifiedAt(Instant.now());
         jpaEntity.setModifiedBy(box.getModifiedBy());
     }

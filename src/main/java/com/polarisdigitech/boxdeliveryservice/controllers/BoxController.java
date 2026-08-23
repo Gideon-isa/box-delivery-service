@@ -3,6 +3,7 @@ package com.polarisdigitech.boxdeliveryservice.controllers;
 import com.polarisdigitech.boxdeliveryservice.box.dto.BoxView;
 import com.polarisdigitech.boxdeliveryservice.box.dto.CreateBoxCommand;
 import com.polarisdigitech.boxdeliveryservice.box.dto.response.ReturnBoxResponse;
+import com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse;
 import com.polarisdigitech.boxdeliveryservice.item.dto.ItemView;
 import com.polarisdigitech.boxdeliveryservice.box.dto.LoadBoxCommand;
 import com.polarisdigitech.boxdeliveryservice.box.dto.response.LoadBoxResponse;
@@ -27,8 +28,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.List;
 import java.util.UUID;
 
-import static com.polarisdigitech.boxdeliveryservice.exception.ErrorResponse.toErrorResponse;
-
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/boxes")
@@ -48,7 +47,7 @@ public class BoxController {
             description = "Creates a new box for delivery."
     )
     @PostMapping
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_CREATE')")
+    @PreAuthorize(PermissionConstants.BOX_CREATE)
     public ResponseEntity<?> createBox(@Validated({Default.class}) @Valid @RequestBody CreateBoxRequest request,
                                        UriComponentsBuilder uriBuilder) {
         CreateBoxCommand command = new CreateBoxCommand(
@@ -57,7 +56,7 @@ public class BoxController {
 
         Result<BoxView, DomainError> result = createBoxUseCase.execute(command);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
 
         BoxView created = result.getValue();
@@ -67,16 +66,16 @@ public class BoxController {
     }
 
     @Operation(
-            summary = "Loads box with items.",
+            summary = "Loads box with items. Moves state to LOAD",
             description = "Loading of items on into the box."
     )
     @PostMapping("/{boxId}/load")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_LOAD')")
+    @PreAuthorize(PermissionConstants.BOX_LOAD)
     public ResponseEntity<?> loadBox(@PathVariable UUID boxId, @Valid @RequestBody LoadBoxRequest request) {
         Result<LoadBoxResponse, DomainError> result =
                 loadBoxUseCase.execute(new LoadBoxCommand(boxId, request.itemIds()));
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }
@@ -86,11 +85,11 @@ public class BoxController {
             description = "This returns list of items loaded onto a box."
     )
     @GetMapping("/{boxId}/items")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_READ')")
+    @PreAuthorize(PermissionConstants.BOX_READ)
     public ResponseEntity<?> getLoadedItems(@PathVariable UUID boxId) {
         Result<List<ItemView>, DomainError> result = getLoadedItemsUseCase.execute(boxId);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
 
         List<ItemResponse> items = result.getValue().stream().map(ItemResponse::from).toList();
@@ -102,7 +101,7 @@ public class BoxController {
             description = "Returns boxes in the IDLE state."
     )
     @GetMapping("/available")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_READ')")
+    @PreAuthorize(PermissionConstants.BOX_READ)
     public ResponseEntity<List<BoxResponse>> getAvailableBoxes() {
         List<BoxResponse> boxes = getAvailableBoxesUseCase
                 .execute()
@@ -117,26 +116,26 @@ public class BoxController {
             description = "Returns the current battery percentage."
     )
     @GetMapping("/{boxId}/battery")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_READ')")
+    @PreAuthorize(PermissionConstants.BOX_READ)
     public ResponseEntity<?> getBatteryLevel(@PathVariable UUID boxId) {
         Result<String, DomainError> result = getBatteryLevelUseCase.execute(boxId);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(new BatteryLevelResponse(result.getValue()));
     }
 
     @Operation(
-            summary = "Set box on flight back to base.",
+            summary = "Set box on flight back to base. moves state to RETURNING",
             description = "Set the box to RETURNING."
     )
     @PostMapping("/{id}/return")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_RETURN')")
+    @PreAuthorize(PermissionConstants.BOX_RETURN)
     public ResponseEntity<?> returnBox(@PathVariable UUID id) {
         Result<ReturnBoxResponse, DomainError> result =
                 returnBoxUseCase.execute(id);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }
@@ -145,13 +144,13 @@ public class BoxController {
             summary = "Box has returned back to base. State moved to IDLE",
             description = "When the box has successfully reached based.."
     )
-    @PostMapping("/{id}/returned")
-    @PreAuthorize("hasAuthority('PERMISSION_BOX_RETURNED')")
-    public ResponseEntity<?> returnedBox(@PathVariable UUID id) {
+    @PostMapping("/{id}/returned/delivery/{deliveryId}")
+    @PreAuthorize(PermissionConstants.BOX_RETURNED)
+    public ResponseEntity<?> returnedBox(@PathVariable UUID id, @PathVariable UUID deliveryId) {
         Result<ReturnBoxResponse, DomainError> result =
-                returnedBoxUseCase.execute(id);
+                returnedBoxUseCase.execute(id, deliveryId);
         if (result.isFailure()) {
-            return toErrorResponse(result.getError());
+            return ErrorResponse.toErrorResponse(result.getError());
         }
         return ResponseEntity.ok(result.getValue());
     }

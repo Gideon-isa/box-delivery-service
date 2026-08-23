@@ -9,65 +9,67 @@ import lombok.Setter;
 import java.time.Instant;
 import java.util.UUID;
 
+
 /**
  * JPA persistence model mirroring the pure Box aggregate root.
  * Box holds no relationship to items
  */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Entity(name = "Box")
-@Table(name = "boxes")
+@Entity(name = BoxJpaConstants.ENTITY_NAME)
+@Table(name = BoxJpaConstants.TABLE_NAME)
 @NamedQueries({
         @NamedQuery(
-                name = "Box.findByTxRef",
-                query = "SELECT b FROM Box b WHERE b.txRef = :txRef"),
+                name = BoxJpaConstants.FIND_BY_TX_REF,
+                query = BoxJpaConstants.FIND_BY_TX_REF_QUERY),
         @NamedQuery(
-                name = "Box.existsByTxRef",
-                query = "SELECT COUNT(b) > 0 FROM Box b WHERE b.txRef = :txRef"),
+                name = BoxJpaConstants.EXISTS_BY_TX_REF,
+                query = BoxJpaConstants.EXISTS_BY_TX_REF_QUERY
+        ),
         @NamedQuery(
-                name = "Box.findAvailableForLoading",
-                query = "SELECT b FROM Box b WHERE b.state = IDLE "
-                        + "AND b.batteryLevel >= 25")
+                name = BoxJpaConstants.FIND_AVAILABLE_FOR_LOADING,
+                query = BoxJpaConstants.FIND_AVAILABLE_FOR_LOADING_QUERY
+        )
 })
 public class BoxJpaEntity {
     @Id
     private UUID id;
 
-    @Column(name = "tx_ref", nullable = false, unique = true, length = 20)
+    @Column(name = BoxJpaConstants.TX_REF_COLUMN_NAME, nullable = false, unique = true, length = 20)
     private String txRef;
 
-    @Getter
-    @Column(name = "weight_limit", nullable = false)
+    @Column(name = BoxJpaConstants.WEIGHT_LIMIT_COLUMN_NAME, nullable = false)
     private double weightLimit;
 
-    @Column(name = "battery_level", nullable = false)
+    @Setter
+    @Column(name = BoxJpaConstants.BATTERY_LEVEL_COLUMN_NAME, nullable = false)
     private double batteryLevel;
 
     @Setter
     @Enumerated(EnumType.STRING)
-    @Column(name = "state", nullable = false, length = 20)
+    @Column(name = BoxJpaConstants.BOX_STATE_COLUMN_NAME, nullable = false, length = 20)
     private BoxStateJpa state;
 
     @Setter
-    @Column(name = "total_box_weight", nullable = false)
+    @Column(name = BoxJpaConstants.BOX_TOTAL_WEIGHT_COLUMN_NAME, nullable = false)
     private double totalBoxWeight;
 
     @Setter
-    @Column(name = "is_deleted", nullable = false)
+    @Column(name = BoxJpaConstants.IS_DELETED_COLUMN_NAME, nullable = false)
     private boolean isDeleted;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name =  BoxJpaConstants.CREATED_AT_COLUMN_NAME, nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "created_by", nullable = false, updatable = false)
+    @Column(name = BoxJpaConstants.CREATED_BY_COLUMN_NAME, nullable = false, updatable = false)
     private UUID createdBy;
 
     @Setter
-    @Column(name = "modified_at")
+    @Column(name = BoxJpaConstants.MODIFIED_AT_COLUMN_NAME)
     private Instant modifiedAt;
 
     @Setter
-    @Column(name = "modified_by")
+    @Column(name = BoxJpaConstants.MODIFIED_BY_COLUMN_NAME)
     private UUID modifiedBy;
 
     @Version
@@ -100,5 +102,4 @@ public class BoxJpaEntity {
         this.modifiedAt = modifiedAt;
         this.modifiedBy = modifiedBy;
     }
-
 }

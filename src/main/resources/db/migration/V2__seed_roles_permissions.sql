@@ -14,7 +14,7 @@ INSERT INTO permissions (code, description) VALUES
                                                 ('ITEM_READ', 'read items'),
                                                 ('ITEM_RETURNED', 'read items'),
                                                 ('ITEM_UPDATE', 'Update item'),
-                                                ('DELIVERY_GET', 'Get delivery record'),
+                                                ('DELIVERY_READ', 'Get delivery record'),
                                                 ('DELIVERY_DELIVERED', 'Accept delivery at destination'),
                                                 ('DELIVERY_ESTIMATE', 'Estimate delivery time');
 
@@ -41,7 +41,7 @@ INSERT INTO role_permissions (role_name, permission_code) VALUES
                                                               ('ADMIN', 'ITEM_UPDATE'),
                                                               ('ADMIN', 'ITEM_RETURNED'),
                                                               ('ADMIN', 'ITEM_READ'),
-                                                              ('ADMIN', 'DELIVERY_GET'),
+                                                              ('ADMIN', 'DELIVERY_READ'),
                                                               ('ADMIN', 'DELIVERY_DELIVERED'),
                                                               ('ADMIN', 'DELIVERY_ESTIMATE');
 
@@ -59,14 +59,14 @@ INSERT INTO role_permissions (role_name, permission_code) VALUES
                                                               ('OPERATOR', 'ITEM_RETURNED'),
                                                               ('OPERATOR', 'ITEM_READ'),
                                                               ('OPERATOR', 'ITEM_UPDATE'),
-                                                              ('OPERATOR', 'DELIVERY_GET'),
+                                                              ('OPERATOR', 'DELIVERY_READ'),
                                                               ('OPERATOR', 'DELIVERY_ESTIMATE');
 
 -- VIEWER: read-only
 INSERT INTO role_permissions (role_name, permission_code) VALUES
     ('VIEWER', 'BOX_READ'),
     ('VIEWER', 'BOX_RETURN'),
-    ('VIEWER', 'DELIVERY_GET'),
+    ('VIEWER', 'DELIVERY_READ'),
     ('VIEWER', 'DELIVERY_DELIVERED');
 
 -- Demo user role assignments -- these keycloak_user_id values must match the

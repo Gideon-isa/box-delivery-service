@@ -7,5 +7,5 @@ import com.polarisdigitech.boxdeliveryservice.shared.Result;
 import java.util.UUID;
 
 public interface ReturnedBoxUseCase {
-    Result<ReturnBoxResponse, DomainError> execute(UUID boxId);
+    Result<ReturnBoxResponse, DomainError> execute(UUID boxId, UUID deliveryId);
 }
