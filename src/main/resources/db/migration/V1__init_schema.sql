@@ -4,7 +4,7 @@ CREATE TABLE boxes (
                        weight_limit        DOUBLE PRECISION NOT NULL CHECK (weight_limit > 0 AND weight_limit <= 500),
                        battery_level        DOUBLE PRECISION NOT NULL CHECK (battery_level BETWEEN 0 AND 100),
                        state                     VARCHAR(20) NOT NULL,
-                       total_items_weight  DOUBLE PRECISION NOT NULL DEFAULT 0,
+                       total_box_weight  DOUBLE PRECISION NOT NULL DEFAULT 0,
                        is_deleted                BOOLEAN NOT NULL DEFAULT false,
                        created_at                TIMESTAMP NOT NULL,
                        created_by                UUID NOT NULL,

@@ -72,7 +72,7 @@ public class DispatchBoxService implements DispatchBoxUseCase {
                 Instant.now(),
                 tripDistanceResult.getValue(),
                 command.speed(),
-                box.getTotalItemWeight().getGrams());
+                box);
 
         if (flightTripResult.isFailure()) {
             return Result.failure(flightTripResult.getError());
@@ -87,7 +87,7 @@ public class DispatchBoxService implements DispatchBoxUseCase {
                 deliveryDistance,
                 estimatedArrivalTime,
                 command.speed(),
-                box.getId(),
+                box,
                 itemIds,
                 userId);
 
@@ -98,7 +98,6 @@ public class DispatchBoxService implements DispatchBoxUseCase {
         boxRepository.save(box);
 
         deliveryRepository.save(deliveryResult.getValue());
-
         return Result.success(DeliveryView.from(deliveryResult.getValue()));
     }
 }

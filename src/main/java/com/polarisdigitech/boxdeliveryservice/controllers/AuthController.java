@@ -32,10 +32,10 @@ public class AuthController {
     }
 
     @Operation(
-            summary = "Sign up as an Viewer.",
+            summary = "Sign up as a VIEWER.",
             description = "Sign up as a Viewer"
     )
-    @PostMapping("/signup/VIEWERr")
+    @PostMapping("/signup/viewer")
     public ResponseEntity<SignupResponse> signupView(@Validated({Default.class}) @Valid @RequestBody SignupRequest request) {
         return ResponseEntity.status(201).body(signupService.signup(request, Role.VIEWER));
     }

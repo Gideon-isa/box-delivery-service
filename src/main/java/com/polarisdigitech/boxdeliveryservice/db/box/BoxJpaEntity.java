@@ -49,8 +49,8 @@ public class BoxJpaEntity {
     private BoxStateJpa state;
 
     @Setter
-    @Column(name = "total_items_weight", nullable = false)
-    private double totalItemsWeight;
+    @Column(name = "total_box_weight", nullable = false)
+    private double totalBoxWeight;
 
     @Setter
     @Column(name = "is_deleted", nullable = false)
@@ -78,7 +78,7 @@ public class BoxJpaEntity {
         this.id = id;
         this.txRef = txRef;
         this.weightLimit = weightLimitGrams;
-        this.totalItemsWeight = weight;
+        this.totalBoxWeight = weight;
         this.batteryLevel = batteryLevel;
         this.state = state;
         this.createdAt = createdAt;
@@ -93,7 +93,7 @@ public class BoxJpaEntity {
         this.weightLimit = weightLimitGrams;
         this.batteryLevel = batteryLevel;
         this.state = state;
-        this.totalItemsWeight = totalItemsWeight;
+        this.totalBoxWeight = totalItemsWeight;
         this.isDeleted = isDeleted;
         this.createdAt = createdAt;
         this.createdBy = createdBy;

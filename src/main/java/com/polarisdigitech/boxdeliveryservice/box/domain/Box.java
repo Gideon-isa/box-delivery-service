@@ -11,7 +11,7 @@ public final class Box extends AggregateRoot<BoxId> {
     private final TxRef txRef;
     private final WeightLimit weightLimit;
     private BoxState state;
-    private Weight totalItemsWeight;
+    private Weight totalBoxWeight;
     private Battery batteryLevel;
 
     private Box(BoxId boxId, UUID createdBy, TxRef txRef, BoxState state, Battery batteryLevel, WeightLimit weightLimit, Weight boxWeight) {
@@ -20,7 +20,7 @@ public final class Box extends AggregateRoot<BoxId> {
         this.state = state;
         this.weightLimit = weightLimit;
         this.batteryLevel = batteryLevel;
-        totalItemsWeight = boxWeight;
+        this.totalBoxWeight = boxWeight;
     }
     public static Result<Box, DomainError> create(String rawTxRef, double weightLimitGrams, double batteryPercentage, UUID createdBy) {
         Result<TxRef, DomainError> txRefResult = TxRef.of(rawTxRef);
@@ -67,20 +67,18 @@ public final class Box extends AggregateRoot<BoxId> {
     }
 
     public Result<Box, DomainError> load(List<Item> itemsToLoad) {
-        Result<BoxState, DomainError> transitionResult =
-                BoxStateTransition.validate(this.state, BoxState.LOADING, this.batteryLevel);
+        Result<BoxState, DomainError> transitionResult = BoxStateTransition.validate(this.state, BoxState.LOADING, this.batteryLevel);
         if (transitionResult.isFailure()) {
             return Result.failure(transitionResult.getError());
         }
 
         List<Weight> incomingWeights = itemsToLoad.stream().map(Item::getWeight).toList();
-        Result<Weight, DomainError> weightCheck =
-                BoxLoadingPolicy.validate(this.weightLimit, this.totalItemsWeight, incomingWeights);
+        Result<Weight, DomainError> weightCheck = BoxLoadingPolicy.validate(this.weightLimit, this.totalBoxWeight, incomingWeights);
         if (weightCheck.isFailure()) {
             return Result.failure(weightCheck.getError());
         }
         this.state = BoxState.LOADING;
-        this.totalItemsWeight = weightCheck.getValue();
+        this.totalBoxWeight = weightCheck.getValue();
         this.state = BoxState.LOADED;
 
         return Result.success(this);
@@ -101,11 +99,29 @@ public final class Box extends AggregateRoot<BoxId> {
     }
 
     public Box updateBatteryAmountUsed(double distancedCoveredInKm) {
-        var consumptionPercentPerKilometer  = this.batteryLevel.getBatteryConsumptionPercentPerKilometer();
-        var totalBatterPercentageUsed = consumptionPercentPerKilometer * distancedCoveredInKm;
-        var currentLevel = this.batteryLevel.getPercentage() - (consumptionPercentPerKilometer * distancedCoveredInKm);
-        this.batteryLevel.setPercentage((byte) currentLevel);
+        double consumptionPercentPerKilometer  = this.batteryLevel.getBatteryConsumptionPercentPerKilometer();
+        double rawNewLevel = this.batteryLevel.getPercentage() - (consumptionPercentPerKilometer * distancedCoveredInKm);
+        byte controlledLevel =  (byte) Math.max(0, Math.round(rawNewLevel));
+        this.batteryLevel = Battery.of(controlledLevel).getValue();
         return this;
+    }
+
+    public Result<Box, DomainError> unloadItemsWeight(List<Item> deliveredItems) {
+        double totalWeight = deliveredItems
+                .stream()
+                .mapToDouble(i -> i.getWeight().getGrams())
+                .sum();
+        double emptyBoxWeight = this.totalBoxWeight.getGrams() - totalWeight;
+        if (emptyBoxWeight != (BoxConstants.BOX_WEIGHT * 1000)) {
+            return Result.failure(BusinessRuleViolation.of(
+                    "Box has to upload all item", "Box weight has not return to its when empty"));
+        }
+        Result<Weight, DomainError> weight =  Weight.of(emptyBoxWeight);
+        if (weight.isFailure()) {
+            return Result.failure(weight.getError());
+        }
+        this.totalBoxWeight = weight.getValue();
+        return Result.success(this);
     }
 
 
@@ -126,13 +142,15 @@ public final class Box extends AggregateRoot<BoxId> {
     }
 
     public Weight getTotalItemWeight() {
-        return totalItemsWeight;
+        return totalBoxWeight;
     }
+
 
     @Override
     public String toString() {
         return "Box{id=%s, txRef=%s, state=%s, battery=%s, weightLimit=%s, currentWeight=%s}"
-                .formatted(this.getId(), txRef, state, batteryLevel, weightLimit, totalItemsWeight);
+                .formatted(this.getId(), txRef, state, batteryLevel, weightLimit, totalBoxWeight);
     }
+
 
 }

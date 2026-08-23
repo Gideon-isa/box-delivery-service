@@ -1,7 +1,10 @@
 package com.polarisdigitech.boxdeliveryservice.shared;
 
+import lombok.Getter;
+
 public final class InternalServerError implements DomainError{
-    private String field;
+    @Getter
+    private final String field;
     private String message;
 
     public InternalServerError(String field, String message) {

@@ -23,7 +23,7 @@ public class BoxPersistenceMapper {
 
     public void updateJpaEntity(BoxJpaEntity jpaEntity, Box box) {
         jpaEntity.setState(BoxStateJpa.valueOf(box.getState().name()));
-        jpaEntity.setTotalItemsWeight(box.getTotalItemWeight().getGrams());
+        jpaEntity.setTotalBoxWeight(box.getTotalItemWeight().getGrams());
         jpaEntity.setModifiedAt(Instant.now());
         jpaEntity.setModifiedBy(box.getModifiedBy());
     }
@@ -39,7 +39,7 @@ public class BoxPersistenceMapper {
                                         weightLimit,
                                         battery,
                                         BoxState.valueOf(jpaEntity.getState().name()),
-                                        jpaEntity.getTotalItemsWeight(),
+                                        jpaEntity.getTotalBoxWeight(),
                                         jpaEntity.getCreatedBy()))));
 
     }
